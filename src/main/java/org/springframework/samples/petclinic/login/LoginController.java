@@ -29,10 +29,11 @@ public class LoginController {
 			if (authentication.isAuthenticated()) {
 				SecurityContextHolder.getContext().setAuthentication(authentication);
 				HttpSession session = request.getSession(true);
+				session.removeAttribute("nlSearch");
 				session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
 						SecurityContextHolder.getContext());
 
-				return "redirect:/nl-search";
+				return "redirect:/nl-search/find";
 			}
 		}
 		catch (AuthenticationException e) {

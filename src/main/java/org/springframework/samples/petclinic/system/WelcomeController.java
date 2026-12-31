@@ -22,6 +22,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class WelcomeController {
 
+	@GetMapping("/favicon.ico")
+	public String favicon() {
+		return "redirect:/resources/images/favicon.png";
+	}
+
 	@GetMapping("/")
 	public String welcome() {
 		return "welcome";

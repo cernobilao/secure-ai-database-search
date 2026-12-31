@@ -68,7 +68,7 @@
 
 <script>
   // Ask to fix the error button
-  document.getElementById('askToFixBtn').addEventListener('click', function(e) {
+  document.getElementById('askToFixBtn')?.addEventListener('click', function(e) {
     e.preventDefault();
     var form = document.getElementById('nl-search-form');
     form.action = '/nl-search/fix-error';

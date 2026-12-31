@@ -26,7 +26,7 @@ public class OpenAiAssistant implements AiAssistant {
 
 	private final String instructions;
 
-	private static Boolean isOk;
+	private final boolean isOk;
 
 	private static Logger logger = LoggerFactory.getLogger(OpenAiAssistant.class);
 
@@ -40,9 +40,8 @@ public class OpenAiAssistant implements AiAssistant {
 			throw new RuntimeException(e);
 		}
 
-		this.client = OpenAIOkHttpClient.builder().apiKey(apiKey).build();
-
-		isOk = testConnectionIsOk();
+		this.client = apiKey.isBlank() ? null : OpenAIOkHttpClient.builder().apiKey(apiKey).build();
+		isOk = client != null && testConnectionIsOk();
 	}
 
 	public Boolean isOk() {
@@ -71,7 +70,7 @@ public class OpenAiAssistant implements AiAssistant {
 
 	@Override
 	public String getHql(String userInput, String conversationId) throws Exception {
-		if (conversationId == null || conversationId.isEmpty()) {
+		if (!isOk || conversationId == null || conversationId.isEmpty()) {
 			return getHql(userInput);
 		}
 		return getNewHqlFromConversation(userInput, conversationId);
@@ -80,7 +79,7 @@ public class OpenAiAssistant implements AiAssistant {
 	@Override
 	public String getHql(String userInput) throws Exception {
 		if (!isOk()) {
-			logger.info("OpenAI Assistant is available.");
+			logger.info("OpenAI is unavailable, using the demo query.");
 			return "SELECT p.name, p.birthDate, p.type FROM Pet p";
 		}
 		String conversationId = createConversation();
@@ -93,6 +92,9 @@ public class OpenAiAssistant implements AiAssistant {
 
 	@Override
 	public String createConversation() throws Exception {
+		if (!isOk) {
+			throw new AiAssistantConnectionException("OpenAI is unavailable.");
+		}
 		Conversation conversation = client.conversations()
 			.create(ConversationCreateParams.builder()
 				.addItem(ResponseInputItem.Message.builder()
